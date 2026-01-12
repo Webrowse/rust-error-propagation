@@ -12,24 +12,22 @@ fn main() {
 
     let path = &args[1];
 
-    if let Ok(contents) = read_file(path){
-        let lines = split_lines(&contents);
-        let count = count_non_empty(lines);
-    
-        println!("non-empty lines: {}", count);
-
+    let contents = match read_file(path){
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("Error while reading file: {}", e);
+            process::exit(1);
+        }    
     };
+    
+    let lines = split_lines(&contents);
+    let count = count_non_empty(lines);
 
+    println!("non-empty lines: {}", count);
 }
 
 fn read_file(path: &str) -> Result<String, std::io::Error> {
-    match fs::read_to_string(path) {
-        Ok(correct) => Ok(correct),
-        Err(e) => {
-            eprintln!("Error encountered : {e}");
-            Err(e)
-        }
-    }
+    Ok(fs::read_to_string(path)?)
 }
 
 fn split_lines(input: &str) -> Vec<&str> {
